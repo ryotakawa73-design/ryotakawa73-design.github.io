@@ -20,9 +20,9 @@ button{font:inherit;border:0;border-radius:999px;padding:14px 28px;min-height:48
 #dev::after{content:"";position:absolute;inset:3%;border-radius:50%;border:3px solid #ffd23f55;pointer-events:none}
 canvas{width:100%;height:100%;border-radius:50%;display:block;background:var(--scr);box-shadow:inset 0 0 30px #000a}
 #info{margin-top:22px;text-align:center;min-height:5.5em}
-#dist{font-size:clamp(30px,9vw,46px);font-weight:800;line-height:1.1;letter-spacing:.02em;text-shadow:0 0 12px #3fd48a88}
+#dist{font-size:clamp(26px,8vw,42px);font-weight:800;line-height:1.1;letter-spacing:.02em;text-shadow:0 0 12px #3fd48a88}
 #sub{opacity:.8;font-size:15px;margin-top:6px}
-#near{color:var(--blip);animation:pul .6s infinite alternate}
+#near{display:inline-block;color:var(--blip);animation:pul .6s infinite alternate}
 @keyframes pul{from{transform:scale(1)}to{transform:scale(1.12)}}
 #start{position:fixed;inset:0;background:#120a0cf2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;z-index:5}
 #start h1{font-size:34px;line-height:1.1;margin:0}
@@ -30,11 +30,11 @@ canvas{width:100%;height:100%;border-radius:50%;display:block;background:var(--s
 .hide{display:none!important}
 </style>
 <div id="dev"><canvas id="cv"></canvas></div>
-<div id="info"><div id="dist">さがしています…</div><div id="sub"></div></div>
+<div id="info"><div id="dist">…</div><div id="sub"></div></div>
 <div id="start">
   <h1 id="st-title">クリスマス・レーダー</h1>
   <p id="st-text">ボタンをおすと、レーダーがうごきだすよ！</p>
-  <button id="go">レーダーをうごかす</button>
+  <button id="go">レーダーをきどうする！</button>
 </div>
 
 <!-- 送信モード (#send) 用の表示 -->
@@ -196,10 +196,11 @@ else {
 
     // 中心（甥っ子・家）
     { const bl=reduce?1:0.45+0.55*Math.abs(Math.sin(now/340));
-      const gl=g.createRadialGradient(c,c+W/70,0,c,c+W/70,W/14); gl.addColorStop(0,`rgba(255,240,150,${bl*0.85})`); gl.addColorStop(1,"rgba(255,220,80,0)");
-      g.fillStyle=gl; g.beginPath(); g.arc(c,c+W/70,W/14,0,7); g.fill();
-      star(c,c+W/70,W/30,0,`rgba(255,226,70,${0.55+0.45*bl})`);
-      hat(c+W/50,c-W/28,W/23); }
+      const sx=c+W/24, sy=c+W/30;
+      const gl=g.createRadialGradient(sx,sy,0,sx,sy,W/16); gl.addColorStop(0,`rgba(255,240,150,${bl*0.85})`); gl.addColorStop(1,"rgba(255,220,80,0)");
+      g.fillStyle=gl; g.beginPath(); g.arc(sx,sy,W/16,0,7); g.fill();
+      star(sx,sy,W/34,0,`rgba(255,226,70,${0.55+0.45*bl})`);
+      boy(c,c-W/70,W/26); }
 
     // サンタ（6つの光）
     if(info){
@@ -233,6 +234,26 @@ else {
     g.closePath(); g.fillStyle=col; g.shadowColor="#fff3a0"; g.shadowBlur=R*0.8; g.fill();
     g.lineWidth=R*0.12; g.strokeStyle="#fffbe0"; g.stroke(); g.restore();
   }
+  function boy(x,y,s){
+    g.save(); g.translate(x,y);
+    g.shadowColor="#0005"; g.shadowBlur=s*0.4;
+    // 顔
+    g.fillStyle="#ffd9b8"; g.beginPath(); g.arc(0,0,s,0,7); g.fill(); g.shadowBlur=0;
+    // 耳
+    g.beginPath(); g.arc(-s*0.98,s*0.12,s*0.2,0,7); g.arc(s*0.98,s*0.12,s*0.2,0,7); g.fill();
+    // 髪（茶色のおかっぱ）
+    g.fillStyle="#7a4a24"; g.beginPath();
+    g.moveTo(-s*1.02,s*0.05); g.bezierCurveTo(-s*1.1,-s*1.25,s*1.1,-s*1.25,s*1.02,s*0.05);
+    g.quadraticCurveTo(s*0.75,-s*0.35,s*0.2,-s*0.4); g.quadraticCurveTo(-s*0.3,-s*0.2,-s*0.55,-s*0.45); g.quadraticCurveTo(-s*0.8,-s*0.2,-s*1.02,s*0.05);
+    g.fill();
+    // 目
+    g.fillStyle="#2a1a10"; g.beginPath(); g.arc(-s*0.35,s*0.12,s*0.11,0,7); g.arc(s*0.35,s*0.12,s*0.11,0,7); g.fill();
+    // ほっぺ
+    g.fillStyle="#ff8a8a88"; g.beginPath(); g.arc(-s*0.58,s*0.42,s*0.15,0,7); g.arc(s*0.58,s*0.42,s*0.15,0,7); g.fill();
+    // 口
+    g.strokeStyle="#2a1a10"; g.lineWidth=s*0.1; g.lineCap="round"; g.beginPath(); g.arc(0,s*0.38,s*0.24,0.2*Math.PI,0.8*Math.PI); g.stroke();
+    g.restore();
+  }
   function hat(x,y,s){
     g.save(); g.translate(x,y); g.rotate(-0.15);
     g.shadowColor="#0006"; g.shadowBlur=s*0.4;
@@ -243,20 +264,19 @@ else {
     g.restore();
   }
   function fmt(m){ return m>=1000 ? (m/1000).toFixed(m%1000?1:0)+" km" : Math.round(m)+" m"; }
-  let lastTxt="";
+  let lastTxt="", hist=[];
   function text(info){
-    let d="", s="";
-    if(!conn){ d="さがしています…"; s="電波をさがしているよ"; }
-    else if(!santa){ d="まだ反応なし"; s="サンタの電波を待っているよ"; }
-    else if(!center()){ d="準備中…"; s="このスマホの位置を調べているよ"; }
-    else{
-      const age=(Date.now()-santa.t)/1000;
-      if(info.d<30) d="<span id='near'>すぐ近くにいる！</span>";
-      else d="あと "+fmt(Math.round(info.d/10)*10);
-      s= age>90 ? "電波がとぎれています（最後の位置を表示中）" : (me?"":"家からの距離です");
+    let d="…";
+    if(conn && santa && center() && info){
+      const now=Date.now();
+      hist.push([now,info.d]); hist=hist.filter(h=>now-h[0]<30000);
+      const drop=hist[0][1]-info.d;
+      if(info.d<30) d="<span id='near'>あおくんの<br>ちかくにある！</span>";
+      else if(info.d<200 || drop>=10) d="ちかづいてきてる！";
+      else d="とおくにある！";
     }
-    const k=d+"|"+s; if(k===lastTxt) return; lastTxt=k;
-    $("dist").innerHTML=d; $("sub").textContent=s;
+    if(d===lastTxt) return; lastTxt=d;
+    $("dist").innerHTML=d; $("sub").textContent="";
   }
 
   connect((sub,obj)=>{
